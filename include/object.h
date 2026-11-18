@@ -17,6 +17,7 @@
 #define IS_NATIVE(value)   is_obj_type(value, OBJ_NATIVE)
 #define IS_STRING(value)   is_obj_type(value, OBJ_STRING)
 #define IS_MGROUP(value)   is_obj_type(value, OBJ_VAL)
+#define IS_MAP(value)      is_obj_type(value, OBJ_MAP)
 
 #define AS_CLOSURE(value)  ((ObjClosure*)AS_OBJ(value))
 #define AS_FUNCTION(value) ((ObjFunction*)AS_OBJ(value))
@@ -24,6 +25,7 @@
 #define AS_STRING(value)   ((ObjString*)AS_OBJ(value))
 #define AS_CSTRING(value)  (((ObjString*)AS_OBJ(value))->chars)
 #define AS_MGROUP(value)   ((ObjMGroup*)AS_OBJ(value))
+#define AS_MAP(value)      ((ObjMap*)AS_OBJ(value))
 
 typedef enum {
         OBJ_CLOSURE,
@@ -32,6 +34,7 @@ typedef enum {
         OBJ_STRING,
         OBJ_UPVALUE,
         OBJ_MGROUP,
+        OBJ_MAP,
 } ObjType;
 
 struct Obj {
@@ -62,6 +65,11 @@ struct ObjString {
         uint32_t hash;
 };
 
+typedef struct {
+        Value key;
+        Value value;
+} MapEntry;
+
 typedef struct ObjUpvalue {
         Obj obj;
         Value* location;
@@ -78,6 +86,13 @@ typedef struct {
 
 typedef struct {
         Obj obj;
+        int count;
+        int capacity;
+        MapEntry* entries;
+} ObjMap;
+
+typedef struct {
+        Obj obj;
         int motorc;
         char* name;
         int8_t* motors;
@@ -87,6 +102,11 @@ ObjClosure* new_closure(ObjFunction* function);
 ObjFunction* new_function();
 ObjNative* new_native(NativeFn function);
 ObjMGroup* new_mgroup(motor_group m);
+
+ObjMap* new_map();
+bool map_get(ObjMap* map, Value key, Value* out);
+void map_set(ObjMap* map, Value key, Value value);
+bool free_map(ObjMap* map);
 
 ObjString* take_string(char* chars, int length);
 ObjString* copy_string(const char* chars, int len);

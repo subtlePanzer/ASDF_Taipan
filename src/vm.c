@@ -10,6 +10,7 @@
 
 #include "api.h"
 #include "auton.h"
+#include "auton.h"
 #include "common.h"
 #include "compiler.h"
 #include "debug.h"
@@ -44,6 +45,75 @@ static void runtime_error(const char* format, ...) {
 static void verify_native_arguments(int argc, int arity, const char* name) {
         if (argc != arity)
                 runtime_error("Expected %d arguments in native function '%s', got %d instead.\n", arity, name, argc);
+}
+
+#define MAP_GET_DB(map, key_str, target_field, default_val) do { \
+        Value val; \
+        ObjString* key = copy_string(key_str, (int)strlen(key_str)); \
+        if (map_get(map, OBJ_VAL(key), &val) && IS_NUMBER(val)) { \
+            target_field = (double)AS_NUMBER(val); \
+        } else { \
+            target_field = default_val; \
+        } \
+    } while(0)
+
+static Value auton_p2p_native(int argc, Value* argv) {
+        verify_native_arguments(argc, 5, "p2p");
+
+        vec2 point;
+        point.x = (double)AS_NUMBER(argv[0]);
+        point.y = (double)AS_NUMBER(argv[1]);
+
+        struct auton_command_data cmd;
+        cmd.reverse = (bool)AS_BOOL(argv[2]);
+        cmd.timeout_millis = (double)AS_NUMBER(argv[3]);
+
+        if (!IS_MAP(argv[2])) {
+                runtime_error("Expected a configuration map as the third argument.");
+                return NIL_VAL;
+        }
+        ObjMap* map = AS_MAP(argv[4]);
+
+        struct p2p_params params;
+
+        struct within_range_data lat_range_data;
+        initialise_within_range_data(&lat_range_data);
+
+        struct pid_data lat_pid;
+        struct pid_data ang_pid;
+        initialise_pid_data(&lat_pid);
+        initialise_pid_data(&ang_pid);
+
+        MAP_GET_DB(map, "lat_range", lat_range_data.range, 1.0f);
+        MAP_GET_DB(map, "lat_time", lat_range_data.time, 100.0f);
+
+        MAP_GET_DB(map, "exit_range", params.exit_range, 2.0f);
+        MAP_GET_DB(map, "max_lat_speed", params.max_lat_speed, 0.8f);
+        MAP_GET_DB(map, "min_lat_speed", params.min_lat_speed, 0.05f);
+        MAP_GET_DB(map, "max_ang_speed", params.max_ang_speed, 0.7f);
+        MAP_GET_DB(map, "min_ang_speed", params.min_ang_speed, 0.02f);
+
+        MAP_GET_DB(map, "lat_kp", lat_pid.kp, 4.0f);
+        MAP_GET_DB(map, "lat_ki", lat_pid.ki, 0.0f);
+        MAP_GET_DB(map, "lat_kd", lat_pid.kd, 1.5f);
+        MAP_GET_DB(map, "lat_windup", lat_pid.anti_windup_range, 10.0f);
+
+        MAP_GET_DB(map, "ang_kp", ang_pid.kp, 1.8f);
+        MAP_GET_DB(map, "ang_ki", ang_pid.ki, 0.0f);
+        MAP_GET_DB(map, "ang_kd", ang_pid.kd, 0.5f);
+        MAP_GET_DB(map, "ang_windup", ang_pid.anti_windup_range, 15.0f);
+
+        MAP_GET_DB(map, "lat_slew", params.lat_slew, 0.5f);
+        MAP_GET_DB(map, "ang_slew", params.ang_slew, 0.3f);
+        MAP_GET_DB(map, "dt", params.dt, 10.0f);
+
+        params.lat_exit_range_data = &lat_range_data;
+        params.lat_pid = &lat_pid;
+        params.ang_pid = &ang_pid;
+
+        improved_point_to_point(point, cmd, params); // TODO: Pass as pointers
+
+        return NIL_VAL;
 }
 
 static Value clock_native(int argc, Value* argv) { // TODO: challenges 2-4 in "calls and functions", ch. 24
@@ -641,6 +711,24 @@ static InterpretResult run(void* abort_flag, void* main_handle, void* vm_clean) 
                                 push(result);
                                 frame = &vm.frames[vm.frame_count - 1];
                                 ip = frame->ip;
+                                break;
+                        }
+                        case OP_MAP: {
+                                uint8_t objc = READ_BYTE();
+                                ObjMap* map = new_map();
+
+                                push(OBJ_VAL(map));
+
+                                for (int i = 0; i < objc; i++) {
+                                        Value key = peek(1);
+                                        Value value = peek(2);
+
+                                        map_set(map, key, value);
+
+                                        pop(); // value
+                                        pop(); // key
+                                }
+
                                 break;
                         }
                 }

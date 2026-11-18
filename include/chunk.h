@@ -62,6 +62,7 @@ typedef enum { // Vector OPs?
         rOP_DT_SPIN,
         rOP_DT_TURN,
         OP_RETURN,
+        OP_MAP,
 } opcode; // TODO: OP_HLT -> halt until a 'hardware interrupt' ie. thread says so
 
 typedef struct {

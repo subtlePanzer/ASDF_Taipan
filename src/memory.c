@@ -351,6 +351,11 @@ static void free_object(Obj* object) {
                 case OBJ_UPVALUE:
                         FREE(ObjUpvalue, object);
                         break;
+                case OBJ_MAP:
+                        ObjMap* map = (ObjMap*)object;
+                        FREE_ARRAY(MapEntry, map->entries, map->capacity);
+                        FREE(ObjMap, object);
+                        break;
         }
 }
 
@@ -374,7 +379,7 @@ void mark_obj(Obj* obj) {
         vm.grey_stack[vm.grey_count++] = obj;
 
         if (vm.grey_stack == NULL) exit(1); // somethings fucked up severely
-        }
+}
 
 void mark_value(Value value) {
         if (IS_OBJ(value))
@@ -411,6 +416,17 @@ static void blacken_obj(Obj* obj) {
                 case OBJ_NATIVE:
                 case OBJ_STRING:
                         break;
+                case OBJ_MAP: {
+                        ObjMap* map = (ObjMap*)obj;
+                        for (int i = 0; i < map->capacity; i++) {
+                                MapEntry* entry = &map->entries[i];
+                                mark_value(entry->key);
+                                mark_value(entry->value);
+                        }
+                        break;
+                }
+
+
         }
 }
 

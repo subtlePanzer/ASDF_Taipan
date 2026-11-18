@@ -58,7 +58,7 @@ bool table_get(Table* table, ObjString* key, Value* value) {
         return true;
 }
 
-static void adjust_capacity(Table* table, int capacity) {
+static void adj_capacity(Table* table, int capacity) {
         Entry* entries = ALLOCATE(Entry, capacity);
         for (int i = 0; i < capacity; i++) {
                 entries[i].key = NULL;
@@ -84,7 +84,7 @@ static void adjust_capacity(Table* table, int capacity) {
 bool table_set(Table* table, ObjString* key, Value value) {
         if (table->count + 1 > table->capacity * TABLE_MAX_LOAD) {
                 int capacity = GROW_CAPACITY(table->capacity);
-                adjust_capacity(table, capacity);
+                adj_capacity(table, capacity);
         }
         Entry* entry = find_entry(table->entries, table->capacity, key);
         bool is_new_key = entry->key == NULL;

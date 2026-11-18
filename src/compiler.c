@@ -192,11 +192,10 @@ static void emit_long_constant(int constant) {
 static void emit_constant(Value value) {
         int constant = make_constant(value);
 
-        if (constant > 256) {
+        if (constant > 256)
                 emit_long_constant(constant);
-        } else {
+        else
                 emit_bytes(OP_CONSTANT, (uint8_t)constant);
-        }
 }
 
 static void patch_jump(int offset) {
@@ -506,6 +505,28 @@ static void literal(bool can_assign) { // can swap for 3 individual functions fo
         }
 }
 
+static void hashmap(bool can_assign) {
+        int itemsc; // item count
+
+        if (!check(TOKEN_LEFT_BRACE)) {
+                do {
+                        expression();
+                        consume(TOKEN_COLON, "Expect ':' after key.");
+                        expression();
+
+
+                        itemsc++;
+                        if (itemsc > 255) {
+                                error("Can't have more than 255 pairs.");
+                                break;
+                        }
+                } while (match(TOKEN_COMMA));
+        }
+
+        consume(TOKEN_RIGHT_BRACE, "Expect '}' after hashmap.");
+        emit_bytes(OP_MAP, itemsc);
+}
+
 static void grouping(bool can_assign) {
         expression();
         consume(TOKEN_RIGHT_PAREN, "Expect ')' after expression.");
@@ -588,8 +609,10 @@ static void unary(bool can_assign) {
 ParseRule rules[] = {
         [TOKEN_LEFT_PAREN] = {grouping, call,   PREC_CALL},
         [TOKEN_RIGHT_PAREN] = {NULL,     NULL,   PREC_NONE},
-        [TOKEN_LEFT_BRACE] = {NULL,     NULL,   PREC_NONE},
+        [TOKEN_LEFT_BRACE] = {hashmap,     NULL,   PREC_NONE},
         [TOKEN_RIGHT_BRACE] = {NULL,     NULL,   PREC_NONE},
+        [TOKEN_LEFT_SQ_BRACK] = {NULL,     NULL,   PREC_NONE},
+        [TOKEN_RIGHT_SQ_BRACK] = {NULL,     NULL,   PREC_NONE},
         [TOKEN_COMMA] = {NULL,     NULL,   PREC_NONE},
         [TOKEN_PERIOD] = {NULL,     NULL,   PREC_NONE},
         [TOKEN_MINUS] = {unary,    binary, PREC_TERM},
