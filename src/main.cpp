@@ -188,23 +188,6 @@ void autonomous() {
                 printf("No script found or compilation failed. Please review error logs.\n");
 #endif
 
-                // p2p point2point_nav;
-                // point2point_nav.position_source = &odom_sys;
-
-                // point2point_nav.set_target(vec2(100, 100));
-                // pros::Task p2p_task([&point2point_nav]() {point2point_nav.navigate_thread();}, "P2P");
-
-
-                // while (!point2point_nav.check_is_finished()) {
-                //         vec2 pos = odom_sys.get_position();
-                //         printf("%f %f\n", pos.x, pos.y);
-
-                //         pros::delay(10);
-                // }
-
-                // p2p_task.join();
-
-
                 // LL P2P: Initial setup
 
                 init_claw();
@@ -469,28 +452,28 @@ void autonomous() {
 
 
 
-                // #ifdef USE_TAIPAN
-//         }
+#ifdef USE_TAIPAN
+        }
 
-//         printf("Freeing VM...");
-//         free_VM();
-//         printf("VM freed.\n");
-// #endif
+        printf("Freeing VM...");
+        free_VM();
+        printf("VM freed.\n");
+#endif
 
 }
 
-        void opcontrol() {
-                pros::Task driver_read_input_handler(driver_read_input, "DRIVER INPUT READ");
-                pros::Task driver_apply_dt_input_handler(driver_apply_dt_input, "DRIVER DT CTRL");
-                pros::Task driver_appliy_lift_input_handler(driver_apply_lift_input, "DRIVER LIFT CTRL");
+void opcontrol() {
+        pros::Task driver_read_input_handler(driver_read_input, "DRIVER INPUT READ");
+        pros::Task driver_apply_dt_input_handler(driver_apply_dt_input, "DRIVER DT CTRL");
+        pros::Task driver_appliy_lift_input_handler(driver_apply_lift_input, "DRIVER LIFT CTRL");
 
-                while (true) {
-                        pros::screen::print(TEXT_MEDIUM, 1, "Pos: (%.3f,   %.3f)", odom_sys.get_position().x, odom_sys.get_position().y);
-                        pros::screen::print(TEXT_MEDIUM, 0, "Heading: %.3f", heading.load());
-                        pros::screen::print(TEXT_MEDIUM, 2, "Net Error: %.3f", sqrt(pow(odom_sys.get_position().x, 2) + pow(odom_sys.get_position().y, 2)));
-                        printf("Pos: (%.3f,%.3f)\n", odom_sys.get_position().x, odom_sys.get_position().y);
-                        pros::screen::print(TEXT_MEDIUM, 4, "Wheel dist: %.3f", lat_wheel.get_total_length());
-                        // Kill this thread
-                        pros::delay(30);
-                }
+        while (true) {
+                pros::screen::print(TEXT_MEDIUM, 1, "Pos: (%.3f,   %.3f)", odom_sys.get_position().x, odom_sys.get_position().y);
+                pros::screen::print(TEXT_MEDIUM, 0, "Heading: %.3f", heading.load());
+                pros::screen::print(TEXT_MEDIUM, 2, "Net Error: %.3f", sqrt(pow(odom_sys.get_position().x, 2) + pow(odom_sys.get_position().y, 2)));
+                printf("Pos: (%.3f,%.3f)\n", odom_sys.get_position().x, odom_sys.get_position().y);
+                pros::screen::print(TEXT_MEDIUM, 4, "Wheel dist: %.3f", lat_wheel.get_total_length());
+                // Kill this thread
+                pros::delay(30);
         }
+}

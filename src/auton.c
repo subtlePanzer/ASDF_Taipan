@@ -226,8 +226,6 @@ struct motor_brake_set {
         motor_brake_mode_e_t rr;
 };
 
-// TODO: Check drive motor ports
-
 static void get_motor_brake_status(struct motor_brake_set* brake_status) {
         brake_status->lf = motor_get_brake_mode(motor_left_front);
         brake_status->lr = motor_get_brake_mode(motor_left_rear);
@@ -540,7 +538,6 @@ static float p2p_turn_get_lat_out(float lat_err, const float ang_out, struct p2p
 }
 
 void improved_pint_to_point_plus_heading(vec2 target_pos, struct auton_turn_target target_heading, struct auton_command_data cmd, struct p2p_turn_params params) {
-        // TODO: reset structs
         if (params.lat_exit_range_data != NULL) {
                 params.lat_exit_range_data->start_time = -1;
                 params.lat_exit_range_data->is_done = false;
