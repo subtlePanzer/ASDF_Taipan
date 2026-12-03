@@ -124,15 +124,26 @@ void driver_apply_cheesy_input() {
 }
 
 bool claw_state = false;
+bool toggle_state = false;
 
 void init_claw() {
         adi_pin_mode(pneumo_claw, OUTPUT);
         adi_digital_write(pneumo_claw, LOW);
 }
 
+void init_toggle() {
+        adi_pin_mode(pneumo_toggle, OUTPUT);
+        adi_digital_write(pneumo_toggle, LOW);
+}
+
 void toggle_claw() {
         claw_state = !claw_state;
         adi_digital_write(pneumo_claw, claw_state ? HIGH : LOW);
+}
+
+void toggle_squared() {
+        toggle_state = !toggle_state;
+        adi_digital_write(pneumo_toggle, toggle_state ? HIGH : LOW);
 }
 
 void driver_apply_lift_input() {

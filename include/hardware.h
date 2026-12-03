@@ -72,6 +72,7 @@ static const int8_t DT_MOTOR_PORTS[DT_MOTOR_C] = {
 
 typedef enum {
         lim_switch_lift = 1,
+        pneumo_toggle = 2, // TODO: CHANGE
         pneumo_claw = 6,
 } adi_ports;
 

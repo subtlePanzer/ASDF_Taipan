@@ -21,4 +21,6 @@ void save_claw_pos(void);
 
 void init_claw();
 void toggle_claw();
+void init_toggle();
+void toggle_squared();
 #endif

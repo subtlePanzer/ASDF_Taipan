@@ -197,7 +197,9 @@ void autonomous() {
                 // style comments are moreso explanatory in nature
 
                 init_claw();
+                init_toggle();
                 toggle_claw(); /* Comment if claw needs to start inverted */
+                toggle_squared();
 
                 "ip2p, or 'improved point to point', moves to a specific position (x, y) using heading-lock, disregarding the final heading.";
                 "You can usually assume the final heading will be roughly along the delta between the current position and the target, however";
