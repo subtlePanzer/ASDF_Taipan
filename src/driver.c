@@ -154,6 +154,9 @@ void driver_apply_lift_input() {
         adi_pin_mode(pneumo_claw, OUTPUT);
         adi_digital_write(pneumo_claw, LOW);
 
+        adi_pin_mode(pneumo_toggle, OUTPUT);
+        adi_digital_write(pneumo_toggle, LOW);
+
         float lift_control_factor = 0.85;
         float lift_bias = -3.0;
         float lift_delay = 0.0;
@@ -194,6 +197,11 @@ void driver_apply_lift_input() {
                 if (controller_get_digital_new_press(E_CONTROLLER_MASTER, E_CONTROLLER_DIGITAL_R1)) {
                         adi_digital_write(pneumo_claw, claw_open ? LOW : HIGH);
                         claw_open = !claw_open;
+                }
+
+                if (controller_get_digital_new_press(E_CONTROLLER_MASTER, E_CONTROLLER_DIGITAL_L1)) {
+                        adi_digital_write(pneumo_toggle, toggle_state ? LOW : HIGH);
+                        toggle_state = !toggle_state;
                 }
 
                 lift_delay -= (11.0 / 1000.0);
