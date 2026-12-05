@@ -421,12 +421,12 @@ void autonomous() {
                 toggle_claw();
 
 
-                improved_point_to_point(vec2(500, -800), ip2p_command, ip2p_params);
+                improved_point_to_point(vec2(500, 400), ip2p_command, ip2p_params);
 
                 turn_target.as.heading = 315;
                 improved_auton_turn(turn_target, turn_cmd, auton_turn_params);
 
-                improved_point_to_point(vec2(1500, 1200), ip2p_command, ip2p_params);
+                improved_point_to_point(vec2(1500, 1400), ip2p_command, ip2p_params);
 
                 " Ignore everything below this point. ";
 
